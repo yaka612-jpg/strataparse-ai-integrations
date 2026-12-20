@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yaka612-jpg/strataparse-1688-shopify-ocr",
+  "title": "StrataParse 1688 & Taobao Spec-Image Vision OCR to Shopify",
+  "description": "Vision OCR for 1688/Taobao Chinese size-chart images to cm/inch specs, IP checks & Shopify JSON.",
+  "websiteUrl": "https://apify.com/strataparse/cn-spec-ocr-shopify-mcp",
+  "repository": {
+    "url": "https://github.com/yaka612-jpg/strataparse-ai-integrations",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://strataparse--cn-spec-ocr-shopify-mcp.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <YOUR_APIFY_API_TOKEN> from console.apify.com/settings/integrations",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
