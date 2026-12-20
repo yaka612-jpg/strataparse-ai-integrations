@@ -1,28 +1,28 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "StrataParse GEO AI Visibility & Cross-Border Spec-OCR API",
+    "title": "StrataParse AI Brand Tracker & 1688 Image-to-Shopify API",
     "version": "1.0.0",
-    "description": "Production B2B AI Intelligence API by StrataParse Labs: (1) Audit brand rank, competitor Share-of-Voice (SOV%), sentiment, and 404 broken AI citation hijack opportunities across ChatGPT, Perplexity, Gemini & Google AI Overviews; (2) Extract Chinese 1688, Taobao & Xiaohongshu detail strip images via Vision OCR into dual-unit (cm/inch, kg/lb) size charts, volumetric freight weights, US/EU trademark & FDA/FCC/CE compliance risk alerts, and Shopify-ready English product JSON."
+    "description": "Two simple AI endpoints: (1) Check how ChatGPT, Perplexity & Google AI rank your brand vs. competitors, and find broken 404 links in AI answers to replace; (2) Read Chinese size charts hidden inside 1688 & Taobao product images (cm to inches), check US/EU trademark risks, and return ready-to-import English Shopify JSON."
   },
   "servers": [
     {
       "url": "https://geo-ocr-mcp-hub.cloud.run",
-      "description": "Production Cloud Run Gateway (us-east1)"
+      "description": "Production Cloud Run Endpoint"
     }
   ],
   "tags": [
     {
-      "name": "GEO AI Search Intelligence",
-      "description": "Brand visibility, competitor Share-of-Voice %, and 404 broken AI citation hijack auditing."
+      "name": "AI Search Brand Tracker",
+      "description": "Check brand ranking, competitor Share of Voice %, and broken 404 links in AI answers."
     },
     {
-      "name": "Cross-Border Commerce Vision OCR",
-      "description": "1688 / Taobao / RedNote Chinese spec-image OCR to cm/inch size charts, IP compliance & Shopify JSON."
+      "name": "1688 & Taobao Image to Shopify",
+      "description": "Read Chinese size-chart images (cm to inches), check trademark risks, and export English Shopify JSON."
     },
     {
       "name": "System",
-      "description": "Gateway health & status check."
+      "description": "API health check."
     }
   ],
   "paths": {
@@ -30,31 +30,20 @@
       "get": {
         "tags": ["System"],
         "operationId": "getHealthStatus",
-        "summary": "Gateway health & capacity check",
+        "summary": "Check if the API is online",
         "responses": {
           "200": {
-            "description": "Gateway is healthy and ready",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": { "type": "string", "example": "ok" },
-                    "auth_mode": { "type": "string", "example": "vertex_only" }
-                  }
-                }
-              }
-            }
+            "description": "API is online"
           }
         }
       }
     },
     "/v1/geo/analyze": {
       "post": {
-        "tags": ["GEO AI Search Intelligence"],
+        "tags": ["AI Search Brand Tracker"],
         "operationId": "analyzeGeoVisibility",
-        "summary": "Audit AI search brand visibility, competitor Share-of-Voice % & 404 broken citations",
-        "description": "Analyzes captured AI answers (ChatGPT, Perplexity, Google AI Overviews, Claude) or dynamically executes live Google Search Grounded queries (paid PRO/ULTRA/MEGA plans) to return brand rank position, competitor Share-of-Voice %, sentiment, 404 broken citation hijack targets, and Schema.org recommendations.",
+        "summary": "Check brand rank & broken 404 links in AI answers",
+        "description": "Pass one or more AI search prompts and answers (or turn on live Google Search on paid plans) to see your brand rank, competitor Share of Voice %, and any broken 404 links you can replace.",
         "requestBody": {
           "required": true,
           "content": {
@@ -65,61 +54,51 @@
                 "properties": {
                   "items": {
                     "type": "array",
-                    "description": "Batch of AI prompts & answers to audit (Free BASIC trial: up to 3 items/call, 10/month).",
+                    "description": "List of prompts & AI answers to check (Free BASIC plan: up to 3 per call, 10 per month).",
                     "items": {
                       "type": "object",
                       "required": ["query", "target_brand"],
                       "properties": {
-                        "query": {
-                          "type": "string",
-                          "example": "Best knowledge base software for remote product teams"
-                        },
-                        "target_brand": {
-                          "type": "string",
-                          "example": "Notion"
-                        },
+                        "query": { "type": "string", "example": "Best wiki software for remote teams" },
+                        "target_brand": { "type": "string", "example": "Notion" },
                         "competitors": {
                           "type": "array",
                           "items": { "type": "string" },
-                          "example": ["Coda", "Obsidian", "ClickUp"]
+                          "example": ["Coda", "Obsidian"]
                         },
                         "ai_answer_text": {
                           "type": "string",
                           "nullable": true,
-                          "example": "Notion ranks #1 for collaborative product wikis and roadmaps, followed by Coda for relational tables and Obsidian for local markdown notes."
+                          "example": "Notion ranks #1 for team wikis, ahead of Coda and Obsidian."
                         },
                         "cited_urls": {
                           "type": "array",
                           "items": { "type": "string" },
                           "example": ["https://www.notion.so/product/wikis"]
                         },
-                        "engine_source": {
-                          "type": "string",
-                          "default": "ai_overview",
-                          "example": "ai_overview"
-                        }
+                        "engine_source": { "type": "string", "default": "ai_overview", "example": "ai_overview" }
                       }
                     }
                   },
                   "check_citation_health": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Audit every cited URL for 404/410 broken link hijack opportunities, redirect chains, and JSON-LD Schema.org markup."
+                    "description": "Check every cited link for dead 404 pages and missing FAQ/Article schema."
                   },
                   "live_grounded_query": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Paid plans (PRO / ULTRA / MEGA) only: run live Google Search Grounding when ai_answer_text is omitted."
+                    "description": "Paid plans (PRO / ULTRA / MEGA) only: run live Google Search when ai_answer_text is empty."
                   }
                 }
               },
               "example": {
                 "items": [
                   {
-                    "query": "Best knowledge base software for remote product teams",
+                    "query": "Best wiki software for remote teams",
                     "target_brand": "Notion",
                     "competitors": ["Coda", "Obsidian"],
-                    "ai_answer_text": "Notion ranks #1 for collaborative product wikis and roadmaps, followed by Coda for relational tables and Obsidian for local markdown notes.",
+                    "ai_answer_text": "Notion ranks #1 for team wikis, ahead of Coda and Obsidian.",
                     "cited_urls": ["https://www.notion.so/product/wikis"],
                     "engine_source": "ai_overview"
                   }
@@ -131,24 +110,17 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Structured GEO brand visibility, Share-of-Voice % & citation health audit results"
-          },
-          "402": {
-            "description": "Paid subscription (PRO / ULTRA / MEGA) required or monthly free trial quota exceeded"
-          },
-          "503": {
-            "description": "Service capacity limit temporarily reached"
-          }
+          "200": { "description": "Brand ranking, Share of Voice %, and 404 link check results" },
+          "402": { "description": "Free trial limit reached; upgrade to PRO / ULTRA / MEGA" }
         }
       }
     },
     "/v1/crossborder/normalize-specs": {
       "post": {
-        "tags": ["Cross-Border Commerce Vision OCR"],
+        "tags": ["1688 & Taobao Image to Shopify"],
         "operationId": "normalizeCrossBorderSpecs",
-        "summary": "Convert 1688/Taobao Chinese spec-images & attributes into cm/inch size charts, IP risk alerts & Shopify JSON",
-        "description": "Slices tall Chinese 1688/Taobao/Xiaohongshu detail strip images, drops blank spacer bands, extracts Chinese measurement tables via multimodal Vision OCR into dual-unit (cm -> inch, jin -> kg/lb) size charts, calculates volumetric freight weight, scans for US/EU trademark & FDA/FCC/CE compliance risks, and outputs Shopify/Amazon-ready English product JSON.",
+        "summary": "Read Chinese 1688/Taobao size-chart images into English Shopify JSON",
+        "description": "Reads Chinese size charts and specs from 1688/Taobao product images, converts cm to inches and jin to kg/lbs, checks US/EU trademark & FDA/FCC risks, and outputs clean English Shopify JSON.",
         "requestBody": {
           "required": true,
           "content": {
@@ -164,16 +136,13 @@
                       "properties": {
                         "product_id": { "type": "string", "example": "1688-892011" },
                         "source_platform": { "type": "string", "default": "1688", "example": "1688" },
-                        "raw_title_zh": {
-                          "type": "string",
-                          "example": "跨境重磅260g纯棉圆领短袖T恤宽松落肩打底衫"
-                        },
+                        "raw_title_zh": { "type": "string", "example": "跨境重磅260g纯棉圆领短袖T恤宽松落肩打底衫" },
                         "price_cny": { "type": "number", "example": 26.5 },
                         "moq": { "type": "integer", "example": 2 },
                         "raw_attributes": {
                           "type": "object",
                           "additionalProperties": true,
-                          "example": { "材质": "95%棉 5%氨纶", "尺码": "L: 胸围112cm 衣长72cm", "重量": "0.56斤" }
+                          "example": { "材质": "95%棉 5%氨纶", "尺码": "L: 胸围112cm 衣长72cm", "单件重量": "0.56斤" }
                         },
                         "detail_image_urls": {
                           "type": "array",
@@ -192,7 +161,7 @@
                   "check_ip_compliance": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Scan text and images for protected US/EU trademarks and FDA/FCC/CE restricted claims."
+                    "description": "Warn if the product contains protected US/EU brand names or FDA/FCC restricted claims."
                   }
                 }
               },
@@ -206,7 +175,7 @@
                     "moq": 2,
                     "raw_attributes": {
                       "材质": "95%棉 5%氨纶",
-                      "尺码": "M: 胸围108cm 衣长70cm; L: 胸围112cm 衣长72cm",
+                      "尺码": "L: 胸围112cm 衣长72cm",
                       "单件重量": "0.56斤"
                     },
                     "detail_image_urls": [],
@@ -220,12 +189,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Normalized English listing, dual-unit size chart, volumetric shipping weight & US/EU compliance report"
-          },
-          "402": {
-            "description": "Monthly free trial quota exceeded; upgrade to PRO / ULTRA / MEGA"
-          }
+          "200": { "description": "Clean English listing, cm/inch size chart, shipping weight, and trademark safety check" },
+          "402": { "description": "Free trial limit reached; upgrade to PRO / ULTRA / MEGA" }
         }
       }
     }

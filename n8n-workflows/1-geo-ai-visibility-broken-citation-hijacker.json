@@ -1,11 +1,11 @@
 {
-  "name": "Weekly GEO AI Brand Visibility, Share-of-Voice & 404 Broken Citation Hijacker",
+  "name": "Weekly AI Brand Ranking & 404 Broken Link Finder",
   "nodes": [
     {
       "parameters": {
-        "content": "## 🔍 GEO AI Brand Visibility & 404 Broken Citation Hijacker\n**Powered by [StrataParse Labs](https://apify.com/strataparse/geo-citation-sov-mcp)**\n\n### What this workflow does\n1. Runs every Monday to audit how AI engines (**ChatGPT, Perplexity, Gemini & Google AI Overviews**) rank your brand vs. competitors.\n2. Calculates **Share-of-Voice (%)**, sentiment, and actionable content-gap advice.\n3. Checks every external URL cited by AI answers for **HTTP 404/410 dead links** — giving your SEO team immediate broken-citation hijack targets.\n\n### 2-Minute Setup\n1. Create a free Apify token at `https://console.apify.com/settings/integrations`.\n2. In node **Run StrataParse GEO Auditor**, select **Header Auth** -> Name: `Authorization`, Value: `Bearer YOUR_APIFY_TOKEN`.\n3. Edit your `targetBrand`, `competitors`, and target buyer prompts!",
-        "height": 340,
-        "width": 520,
+        "content": "## 🔍 Weekly AI Brand Ranking & 404 Link Finder\n**By [StrataParse Labs](https://apify.com/strataparse/geo-citation-sov-mcp)**\n\n### What this does\n- Checks how **ChatGPT, Perplexity & Google AI** rank your brand vs. competitors every Monday.\n- Finds **broken 404 links** cited in AI answers so you can publish a fresh page and replace them.\n\n### Quick Setup (1 min)\n1. Get a free Apify token at `https://console.apify.com/settings/integrations`.\n2. Open **Run StrataParse GEO Auditor** -> **Header Auth** -> Name: `Authorization`, Value: `Bearer YOUR_APIFY_TOKEN`.\n3. Change `targetBrand`, `competitors`, and `query` to your own.",
+        "height": 300,
+        "width": 500,
         "color": 4
       },
       "id": "sticky-setup-1",
