@@ -1,0 +1,128 @@
+{
+  "name": "Weekly GEO AI Brand Visibility, Share-of-Voice & 404 Broken Citation Hijacker",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🔍 GEO AI Brand Visibility & 404 Broken Citation Hijacker\n**Powered by [StrataParse Labs](https://apify.com/strataparse/geo-citation-sov-mcp)**\n\n### What this workflow does\n1. Runs every Monday to audit how AI engines (**ChatGPT, Perplexity, Gemini & Google AI Overviews**) rank your brand vs. competitors.\n2. Calculates **Share-of-Voice (%)**, sentiment, and actionable content-gap advice.\n3. Checks every external URL cited by AI answers for **HTTP 404/410 dead links** — giving your SEO team immediate broken-citation hijack targets.\n\n### 2-Minute Setup\n1. Create a free Apify token at `https://console.apify.com/settings/integrations`.\n2. In node **Run StrataParse GEO Auditor**, select **Header Auth** -> Name: `Authorization`, Value: `Bearer YOUR_APIFY_TOKEN`.\n3. Edit your `targetBrand`, `competitors`, and target buyer prompts!",
+        "height": 340,
+        "width": 520,
+        "color": 4
+      },
+      "id": "sticky-setup-1",
+      "name": "Setup & Overview Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -100]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+        }
+      },
+      "id": "1",
+      "name": "Every Monday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/strataparse~geo-citation-sov-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"targetBrand\": \"Notion\",\n  \"competitors\": [\"Coda\", \"Obsidian\", \"ClickUp\"],\n  \"checkCitationHealth\": true,\n  \"liveGroundedQuery\": false,\n  \"items\": [\n    {\n      \"query\": \"Best knowledge base software for remote product teams\",\n      \"engine_source\": \"ai_overview\",\n      \"ai_answer_text\": \"Notion ranks #1 for collaborative product wikis and roadmaps, followed by Coda for interactive tables and Obsidian for local markdown notes.\",\n      \"cited_urls\": [\"https://www.notion.so/product/wikis\"]\n    }\n  ]\n}"
+      },
+      "id": "2",
+      "name": "Run StrataParse GEO Auditor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-404",
+              "leftValue": "={{ $json.broken_citation_hijack_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "3",
+      "name": "Found 404 Broken AI Citations?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "alert_headline",
+              "value": "={{ '🚨 Hijack Alert: ' + $json.broken_citation_hijack_count + ' broken AI citation(s) found for query: ' + $json.query }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "brand_rank",
+              "value": "={{ $json.brand_rank_position }}",
+              "type": "number"
+            },
+            {
+              "id": "f3",
+              "name": "share_of_voice_pct",
+              "value": "={{ $json.share_of_voice_pct }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "geo_action_plan",
+              "value": "={{ $json.geo_content_gap_advice }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "4",
+      "name": "Format SEO / Slack Hijack Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1020, 220]
+    }
+  ],
+  "connections": {
+    "Every Monday 09:00": {
+      "main": [[{ "node": "Run StrataParse GEO Auditor", "type": "main", "index": 0 }]]
+    },
+    "Run StrataParse GEO Auditor": {
+      "main": [[{ "node": "Found 404 Broken AI Citations?", "type": "main", "index": 0 }]]
+    },
+    "Found 404 Broken AI Citations?": {
+      "main": [
+        [{ "node": "Format SEO / Slack Hijack Alert", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "name": "1688 & Taobao to Shopify: Chinese Size-Chart Vision OCR & US/EU IP Compliance Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📦 1688 / Taobao Chinese Spec-Image OCR to Shopify Pipeline\n**Powered by [StrataParse Labs](https://apify.com/strataparse/cn-spec-ocr-shopify-mcp)**\n\n### Why cross-border sellers need this\n80%+ of 1688 & Taobao garment/hardware specs (size charts in `cm`, weights in `斤`, material percentages) are **baked inside tall vertical JPEG images**, invisible to normal text scrapers.\n\nThis workflow:\n1. Pulls raw 1688 products from any 1688 scraper (or manual JSON).\n2. Slices tall detail strips & runs **Vision OCR** via `strataparse/cn-spec-ocr-shopify-mcp` to output dual-unit **cm + inch** size charts & volumetric shipping weights.\n3. Automatically filters out listings with **US/EU Trademark or FDA/FCC/CE compliance risks** before pushing clean English drafts to Shopify!\n\n### Setup\nConfigure **Header Auth** (`Authorization`: `Bearer YOUR_APIFY_TOKEN`) on the HTTP Request nodes.",
+        "height": 360,
+        "width": 560,
+        "color": 5
+      },
+      "id": "sticky-setup-2",
+      "name": "Pipeline Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -120]
+    },
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Manual or Scheduled Sourcing Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/scrapewise~alibaba-1688-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keywords\": [\"重磅纯棉卫衣\"],\n  \"includeDetails\": true,\n  \"maxItems\": 10\n}"
+      },
+      "id": "2",
+      "name": "1. Fetch Raw 1688 Wholesale Listings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/strataparse~cn-spec-ocr-shopify-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"products\": {{ JSON.stringify($items().map(i => i.json)) }},\n  \"targetMarketplace\": \"shopify\",\n  \"checkIpCompliance\": true,\n  \"cnyToUsdRate\": \"0.14\"\n}"
+      },
+      "id": "3",
+      "name": "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-safe",
+              "leftValue": "={{ Boolean($json.ip_and_regulatory_compliance?.safe_to_list_us_eu) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "4",
+      "name": "3. Safe for US/EU Listing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1020, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "shopify_product_payload",
+              "value": "={{ $json.shopify_product_payload }}",
+              "type": "object"
+            },
+            {
+              "id": "s2",
+              "name": "size_chart_dual_unit",
+              "value": "={{ $json.size_chart_dual_unit }}",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "id": "5",
+      "name": "4. Ready for Shopify Create Product Node",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1280, 220]
+    }
+  ],
+  "connections": {
+    "Manual or Scheduled Sourcing Trigger": {
+      "main": [[{ "node": "1. Fetch Raw 1688 Wholesale Listings", "type": "main", "index": 0 }]]
+    },
+    "1. Fetch Raw 1688 Wholesale Listings": {
+      "main": [[{ "node": "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan", "type": "main", "index": 0 }]]
+    },
+    "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan": {
+      "main": [[{ "node": "3. Safe for US/EU Listing?", "type": "main", "index": 0 }]]
+    },
+    "3. Safe for US/EU Listing?": {
+      "main": [
+        [{ "node": "4. Ready for Shopify Create Product Node", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

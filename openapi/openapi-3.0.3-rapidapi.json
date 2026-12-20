@@ -1,0 +1,233 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StrataParse GEO AI Visibility & Cross-Border Spec-OCR API",
+    "version": "1.0.0",
+    "description": "Production B2B AI Intelligence API by StrataParse Labs: (1) Audit brand rank, competitor Share-of-Voice (SOV%), sentiment, and 404 broken AI citation hijack opportunities across ChatGPT, Perplexity, Gemini & Google AI Overviews; (2) Extract Chinese 1688, Taobao & Xiaohongshu detail strip images via Vision OCR into dual-unit (cm/inch, kg/lb) size charts, volumetric freight weights, US/EU trademark & FDA/FCC/CE compliance risk alerts, and Shopify-ready English product JSON."
+  },
+  "servers": [
+    {
+      "url": "https://geo-ocr-mcp-hub.cloud.run",
+      "description": "Production Cloud Run Gateway (us-east1)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "GEO AI Search Intelligence",
+      "description": "Brand visibility, competitor Share-of-Voice %, and 404 broken AI citation hijack auditing."
+    },
+    {
+      "name": "Cross-Border Commerce Vision OCR",
+      "description": "1688 / Taobao / RedNote Chinese spec-image OCR to cm/inch size charts, IP compliance & Shopify JSON."
+    },
+    {
+      "name": "System",
+      "description": "Gateway health & status check."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "operationId": "getHealthStatus",
+        "summary": "Gateway health & capacity check",
+        "responses": {
+          "200": {
+            "description": "Gateway is healthy and ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "auth_mode": { "type": "string", "example": "vertex_only" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geo/analyze": {
+      "post": {
+        "tags": ["GEO AI Search Intelligence"],
+        "operationId": "analyzeGeoVisibility",
+        "summary": "Audit AI search brand visibility, competitor Share-of-Voice % & 404 broken citations",
+        "description": "Analyzes captured AI answers (ChatGPT, Perplexity, Google AI Overviews, Claude) or dynamically executes live Google Search Grounded queries (paid PRO/ULTRA/MEGA plans) to return brand rank position, competitor Share-of-Voice %, sentiment, 404 broken citation hijack targets, and Schema.org recommendations.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["items"],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "description": "Batch of AI prompts & answers to audit (Free BASIC trial: up to 3 items/call, 10/month).",
+                    "items": {
+                      "type": "object",
+                      "required": ["query", "target_brand"],
+                      "properties": {
+                        "query": {
+                          "type": "string",
+                          "example": "Best knowledge base software for remote product teams"
+                        },
+                        "target_brand": {
+                          "type": "string",
+                          "example": "Notion"
+                        },
+                        "competitors": {
+                          "type": "array",
+                          "items": { "type": "string" },
+                          "example": ["Coda", "Obsidian", "ClickUp"]
+                        },
+                        "ai_answer_text": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": "Notion ranks #1 for collaborative product wikis and roadmaps, followed by Coda for relational tables and Obsidian for local markdown notes."
+                        },
+                        "cited_urls": {
+                          "type": "array",
+                          "items": { "type": "string" },
+                          "example": ["https://www.notion.so/product/wikis"]
+                        },
+                        "engine_source": {
+                          "type": "string",
+                          "default": "ai_overview",
+                          "example": "ai_overview"
+                        }
+                      }
+                    }
+                  },
+                  "check_citation_health": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Audit every cited URL for 404/410 broken link hijack opportunities, redirect chains, and JSON-LD Schema.org markup."
+                  },
+                  "live_grounded_query": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Paid plans (PRO / ULTRA / MEGA) only: run live Google Search Grounding when ai_answer_text is omitted."
+                  }
+                }
+              },
+              "example": {
+                "items": [
+                  {
+                    "query": "Best knowledge base software for remote product teams",
+                    "target_brand": "Notion",
+                    "competitors": ["Coda", "Obsidian"],
+                    "ai_answer_text": "Notion ranks #1 for collaborative product wikis and roadmaps, followed by Coda for relational tables and Obsidian for local markdown notes.",
+                    "cited_urls": ["https://www.notion.so/product/wikis"],
+                    "engine_source": "ai_overview"
+                  }
+                ],
+                "check_citation_health": true,
+                "live_grounded_query": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured GEO brand visibility, Share-of-Voice % & citation health audit results"
+          },
+          "402": {
+            "description": "Paid subscription (PRO / ULTRA / MEGA) required or monthly free trial quota exceeded"
+          },
+          "503": {
+            "description": "Service capacity limit temporarily reached"
+          }
+        }
+      }
+    },
+    "/v1/crossborder/normalize-specs": {
+      "post": {
+        "tags": ["Cross-Border Commerce Vision OCR"],
+        "operationId": "normalizeCrossBorderSpecs",
+        "summary": "Convert 1688/Taobao Chinese spec-images & attributes into cm/inch size charts, IP risk alerts & Shopify JSON",
+        "description": "Slices tall Chinese 1688/Taobao/Xiaohongshu detail strip images, drops blank spacer bands, extracts Chinese measurement tables via multimodal Vision OCR into dual-unit (cm -> inch, jin -> kg/lb) size charts, calculates volumetric freight weight, scans for US/EU trademark & FDA/FCC/CE compliance risks, and outputs Shopify/Amazon-ready English product JSON.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["products"],
+                "properties": {
+                  "products": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "product_id": { "type": "string", "example": "1688-892011" },
+                        "source_platform": { "type": "string", "default": "1688", "example": "1688" },
+                        "raw_title_zh": {
+                          "type": "string",
+                          "example": "跨境重磅260g纯棉圆领短袖T恤宽松落肩打底衫"
+                        },
+                        "price_cny": { "type": "number", "example": 26.5 },
+                        "moq": { "type": "integer", "example": 2 },
+                        "raw_attributes": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "example": { "材质": "95%棉 5%氨纶", "尺码": "L: 胸围112cm 衣长72cm", "重量": "0.56斤" }
+                        },
+                        "detail_image_urls": {
+                          "type": "array",
+                          "items": { "type": "string" },
+                          "example": []
+                        },
+                        "cny_to_usd_rate": { "type": "number", "default": 0.14, "example": 0.14 }
+                      }
+                    }
+                  },
+                  "target_marketplace": {
+                    "type": "string",
+                    "enum": ["shopify", "amazon", "both"],
+                    "default": "shopify"
+                  },
+                  "check_ip_compliance": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Scan text and images for protected US/EU trademarks and FDA/FCC/CE restricted claims."
+                  }
+                }
+              },
+              "example": {
+                "products": [
+                  {
+                    "product_id": "1688-892011",
+                    "source_platform": "1688",
+                    "raw_title_zh": "跨境重磅260g纯棉圆领短袖T恤宽松落肩打底衫",
+                    "price_cny": 26.5,
+                    "moq": 2,
+                    "raw_attributes": {
+                      "材质": "95%棉 5%氨纶",
+                      "尺码": "M: 胸围108cm 衣长70cm; L: 胸围112cm 衣长72cm",
+                      "单件重量": "0.56斤"
+                    },
+                    "detail_image_urls": [],
+                    "cny_to_usd_rate": 0.14
+                  }
+                ],
+                "target_marketplace": "shopify",
+                "check_ip_compliance": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized English listing, dual-unit size chart, volumetric shipping weight & US/EU compliance report"
+          },
+          "402": {
+            "description": "Monthly free trial quota exceeded; upgrade to PRO / ULTRA / MEGA"
+          }
+        }
+      }
+    }
+  }
+}

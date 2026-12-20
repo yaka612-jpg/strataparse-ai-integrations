@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "strataparse-geo-visibility": {
+      "url": "https://strataparse--geo-citation-sov-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "strataparse-1688-shopify-ocr": {
+      "url": "https://strataparse--cn-spec-ocr-shopify-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
