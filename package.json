@@ -1,0 +1,33 @@
+{
+  "name": "strataparse-mcp-server",
+  "version": "1.0.1",
+  "description": "MCP server to check brand rankings & 404 broken links in AI search answers, and convert 1688/Taobao Chinese size-chart images into English Shopify JSON.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.mjs",
+  "bin": {
+    "strataparse-mcp": "./src/index.mjs"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test test/mcp_stdio.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yaka612-jpg/strataparse-ai-integrations.git"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "geo",
+    "seo",
+    "1688",
+    "taobao",
+    "shopify",
+    "ocr",
+    "apify"
+  ]
+}
