@@ -148,6 +148,38 @@ async function handleToolCall(name, args = {}) {
   const licenseKey = (process.env.STRATAPARSE_LICENSE_KEY || "").trim();
 
   if (name === "audit_ai_brand_visibility") {
+    if (!apifyToken && licenseKey) {
+      const resp = await fetch("https://geo-ocr-mcp-hub.cloud.run/v1/extension/geo-scan", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Extension-Client-Id": "mcp00000-0000-4000-8000-000000000001",
+          "X-Extension-License-Key": licenseKey
+        },
+        body: JSON.stringify({
+          item: {
+            query: args.query,
+            target_brand: args.targetBrand,
+            competitors: Array.isArray(args.competitors) ? args.competitors : [],
+            ai_answer_text: args.aiAnswerText || null,
+            cited_urls: Array.isArray(args.citedUrls) ? args.citedUrls : []
+          },
+          check_citation_health: args.checkCitationHealth !== false,
+          live_grounded_query: Boolean(args.liveGroundedQuery)
+        })
+      });
+      const body = await resp.json();
+      if (!resp.ok) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: JSON.stringify(body, null, 2) }]
+        };
+      }
+      return {
+        content: [{ type: "text", text: JSON.stringify(body.result, null, 2) }]
+      };
+    }
+
     if (!apifyToken) {
       return {
         isError: true,
@@ -155,7 +187,7 @@ async function handleToolCall(name, args = {}) {
           {
             type: "text",
             text:
-              "Missing APIFY_API_TOKEN environment variable. Get a free API token at https://console.apify.com/settings/integrations (includes free monthly trial checks on https://apify.com/strataparse/geo-citation-sov-mcp)."
+              "Missing APIFY_API_TOKEN (or STRATAPARSE_LICENSE_KEY). Get a free API token at https://console.apify.com/settings/integrations or a Pro key at https://yaka612-jpg.github.io/strataparse-ai-integrations/pricing.html."
           }
         ]
       };

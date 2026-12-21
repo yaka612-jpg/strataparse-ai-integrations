@@ -1,29 +1,16 @@
 {
   "mcpServers": {
-    "strataparse-geo-visibility": {
+    "strataparse": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "https://strataparse--geo-citation-sov-mcp.apify.actor/mcp",
+        "https://geo-ocr-mcp-hub.cloud.run/mcp",
         "--header",
-        "Authorization: Bearer ${APIFY_TOKEN}"
+        "Authorization: Bearer ${STRATAPARSE_TOKEN}"
       ],
       "env": {
-        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
-      }
-    },
-    "strataparse-1688-shopify-ocr": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://strataparse--cn-spec-ocr-shopify-mcp.apify.actor/mcp",
-        "--header",
-        "Authorization: Bearer ${APIFY_TOKEN}"
-      ],
-      "env": {
-        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+        "STRATAPARSE_TOKEN": "YOUR_APIFY_API_TOKEN_OR_STRATAPRO_KEY"
       }
     }
   }

@@ -8,16 +8,16 @@
     "url": "https://github.com/yaka612-jpg/strataparse-ai-integrations",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://strataparse--cn-spec-ocr-shopify-mcp.apify.actor/mcp",
+      "url": "https://geo-ocr-mcp-hub.cloud.run/mcp",
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer <YOUR_APIFY_API_TOKEN> from console.apify.com/settings/integrations",
-          "isRequired": true,
+          "description": "Bearer <APIFY_API_TOKEN_OR_STRATAPRO_KEY> (free trial token at console.apify.com/settings/integrations or Pro key at yaka612-jpg.github.io/strataparse-ai-integrations/pricing.html)",
+          "isRequired": false,
           "isSecret": true
         }
       ]
