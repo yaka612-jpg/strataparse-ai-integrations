@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — AI Search Brand Rank &amp; 404 Link Finder</title>
+  <meta name="description" content="Privacy Policy for the AI Search Brand Rank & 404 Link Finder Chrome and Edge extension by StrataParse Labs." />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 740px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #0f172a;
+      line-height: 1.65;
+      background: #f8fafc;
+    }
+    main {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 32px;
+    }
+    h1 { font-size: 24px; margin-top: 0; }
+    h2 { font-size: 17px; margin-top: 24px; }
+    p, li { font-size: 15px; color: #334155; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; }
+    a { color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy: AI Search Brand Rank &amp; 404 Link Finder</h1>
+    <p>
+      <strong>Extension Name:</strong> AI Search Brand Rank &amp; 404 Link Finder<br />
+      <strong>Publisher:</strong> StrataParse Labs<br />
+      <strong>Effective Date:</strong> December 21, 2026
+    </p>
+    <p>
+      This Privacy Policy describes how the <strong>AI Search Brand Rank &amp; 404 Link Finder</strong> browser extension
+      accesses, uses, stores, and protects data.
+    </p>
+
+    <h2>1. Data We Access and Process (Only on User Action)</h2>
+    <ul>
+      <li><strong>Active Tab AI Search Content:</strong> Only when you explicitly click <em>Scan Open AI Search Tab</em> on a supported site (<code>chatgpt.com</code>, <code>perplexity.ai</code>, <code>gemini.google.com</code>, <code>claude.ai</code>, or <code>www.google.com</code>), the extension reads the prompt text, rendered AI answer text, and external cited URLs on the active tab and sends them over HTTPS to <code>https://geo-ocr-mcp-hub.cloud.run/v1/extension/geo-scan</code>.</li>
+      <li><strong>Manual Input &amp; Saved Preferences:</strong> Your entered target brand name, competitor list, and optional manual query/answer text are processed only to generate your brand ranking scorecard and SEO audit CSV. Your brand name and competitor list are saved locally on your device in <code>chrome.storage.local</code> (<code>sp_geo_target_brand</code>, <code>sp_geo_competitors</code>).</li>
+      <li><strong>Anonymous Installation ID &amp; License Key:</strong> A randomly generated UUID (<code>sp_client_id</code>) and optional Pro license key (<code>sp_license_key</code>) are stored locally and sent via HTTPS headers to enforce monthly scan quotas (5 free scans/month or 300 scans/month on Pro).</li>
+      <li><strong>Network IP for Abuse Prevention:</strong> Our backend transiently processes the request IP address (stored only as a monthly quota counter) to prevent automated abuse of the free tier.</li>
+    </ul>
+
+    <h2>2. Data We Do Not Collect</h2>
+    <ul>
+      <li>No background tab monitoring or browsing history tracking.</li>
+      <li>No passwords, login tokens, cookies, emails, payment card details, or personal profile information.</li>
+      <li>No selling, renting, or sharing of data with advertisers, data brokers, or unrelated third parties.</li>
+    </ul>
+
+    <h2>3. How Data Is Processed &amp; Retained</h2>
+    <ul>
+      <li><strong>Google Cloud Run &amp; Vertex AI (Gemini):</strong> Analyzes the submitted prompt, AI answer text, and competitor names in memory to return your ranking scorecard and SEO advice. Prompt and answer contents are <strong>not permanently stored</strong> after returning the response.</li>
+      <li><strong>Citation Health Checks:</strong> Our backend checks external cited URLs from the scan to detect HTTP 404 broken links.</li>
+      <li><strong>Polar.sh (Optional Pro Upgrade):</strong> If you choose to upgrade to Pro ($6.99/month), Polar.sh processes checkout billing and validates your license key.</li>
+    </ul>
+
+    <h2>4. User Controls, Deletion &amp; Limited Use Compliance</h2>
+    <p>
+      The extension complies with the Chrome Web Store User Data Policy, including Limited Use requirements:
+      data is used strictly to provide the brand ranking, broken 404 link auditing, and CSV export features requested by the user.
+    </p>
+    <p>
+      You can delete all locally stored data immediately by removing the extension or clearing extension storage in your browser.
+      To request deletion of any server-side quota records or ask privacy questions, contact us at
+      <a href="mailto:yaka1.yt1@gmail.com">yaka1.yt1@gmail.com</a> or via
+      <a href="https://github.com/yaka612-jpg/strataparse-ai-integrations/issues">github.com/yaka612-jpg/strataparse-ai-integrations/issues</a>.
+    </p>
+  </main>
+</body>
+</html>
