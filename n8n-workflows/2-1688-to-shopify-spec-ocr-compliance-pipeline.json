@@ -1,52 +1,143 @@
 {
-  "name": "1688 & Taobao Image Size-Chart OCR to Shopify Products",
+  "name": "Source 1688 Products, OCR Chinese Size-Chart Images & Create Safe Shopify Drafts",
   "nodes": [
     {
       "parameters": {
-        "content": "## 1688 & Taobao Image Size-Chart OCR to Shopify\n\n### How it works\nThis workflow automates sourcing Chinese wholesale listings from 1688 or Taobao and turning them into ready-to-import English Shopify product data. First, it fetches raw 1688 listings and detail images. Next, it calls the [StrataParse 1688 Size-Chart OCR Actor](https://apify.com/strataparse/cn-spec-ocr-shopify-mcp) to read Chinese size charts locked inside product images, convert measurements from `cm` to `inches` and `jin` to `kg`/`lbs`, and scan for US/EU trademark or FDA/FCC compliance risks. Finally, it filters out risky items and outputs clean Shopify JSON payloads.\n\n### Setup\n1. Create a free Apify API token at `https://console.apify.com/settings/integrations`.\n2. Create one **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`, and select it in both HTTP Request nodes.\n3. Update `keywords` and `maxItems` in **1. Fetch Raw 1688 Wholesale Listings** to match the products you want to source.\n4. Click **Test workflow** to preview converted size tables and Shopify payloads.\n\n### Customization\n- Attach the built-in **Shopify (Create a Product)** node or **Google Sheets** node after **4. Ready for Shopify Create Product Node** to auto-create draft listings.\n- Change `targetMarketplace` to `amazon` or `etsy`, or update `cnyToUsdRate` to match your current exchange rate.\n- Swap the Manual Trigger for a **Schedule Trigger** to run daily supplier checks.",
-        "height": 640,
+        "content": "## Source 1688 Products, OCR Chinese Size-Chart Images & Create Safe Shopify Drafts\n\n### How it works\nEvery morning at 08:00, this workflow reads pending sourcing keywords from Google Sheets, fetches raw Chinese 1688 wholesale listings on Apify, and skips previously imported product IDs using workflow static state. It then calls the [StrataParse 1688 Size-Chart OCR Actor](https://apify.com/strataparse/cn-spec-ocr-shopify-mcp) to read Chinese size charts locked inside detail images, convert units (`cm` to `inches`, `jin` to `kg`/`lbs`), and scan for US/EU trademark or FDA/FCC/CE compliance risks. Flagged or failed products are logged to Google Sheets and sent to Slack for review. Safe products get a clean dual-unit HTML size table and are created as unlisted draft products in Shopify, then recorded in Google Sheets.\n\n### Setup\n1. Create a Google Sheet with three tabs: `Sourcing_Queue`, `Blocked_Compliance_Log`, and `Imported_Shopify_Drafts`. Add columns `status`, `keyword`, `max_items`, `markup_multiplier`, and `cny_to_usd_rate` in `Sourcing_Queue`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect your Google Sheets, Shopify, and Slack credentials.\n3. Create an Apify API token at `https://console.apify.com/settings/integrations` and attach one Header Auth credential (`Authorization: Bearer YOUR_APIFY_TOKEN`) to both HTTP Request nodes.\n\n### Customization\n- Update `#merchandising-alerts` in Slack to match your sourcing team channel.\n- Change `markup_multiplier` per row in `Sourcing_Queue` to adjust estimated retail pricing.\n- Set `published` to `true` in Shopify only after you finish manual QA on drafts.",
+        "height": 700,
         "width": 500,
         "color": 1
       },
-      "id": "sticky-overview-2",
+      "id": "sticky-overview-ocr",
       "name": "Sticky Note — Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-380, 40]
+      "position": [
+        -560,
+        40
+      ]
     },
     {
       "parameters": {
-        "content": "### 1. Fetch 1688 Listings & Run Size-Chart Vision OCR\nTriggers sourcing, pulls 1688 product titles and detail images, then runs StrataParse Vision OCR to convert Chinese size charts (`cm` to `inches`) and check US/EU trademark risks.",
+        "content": "### Stage 1: Load Pending Sourcing Keywords\nRuns daily at 08:00, reads `Sourcing_Queue` from Google Sheets, filters rows marked `pending`, and prepares 1688 search payloads.",
         "height": 340,
-        "width": 780,
+        "width": 760,
         "color": 4
       },
-      "id": "sticky-section-2a",
-      "name": "Sticky Note — Step 1",
+      "id": "sticky-stage-1-ocr",
+      "name": "Sticky Note — Stage 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 140]
+      "position": [
+        20,
+        140
+      ]
     },
     {
       "parameters": {
-        "content": "### 2. Filter US/EU Safe Items & Format Shopify Payload\nDrops products flagged for trademark or FDA/FCC compliance risks (`safe_to_list_us_eu === true`) and maps the clean English Shopify payload + dual-unit size chart.",
+        "content": "### Stage 2: Scrape 1688 & Deduplicate\nFetches raw 1688 wholesale listings with `continueRegularOutput`, filters out previously seen `product_id`s using static workflow state, and batches fresh rows for OCR.",
         "height": 340,
-        "width": 540,
-        "color": 5
+        "width": 560,
+        "color": 6
       },
-      "id": "sticky-section-2b",
-      "name": "Sticky Note — Step 2",
+      "id": "sticky-stage-2-ocr",
+      "name": "Sticky Note — Stage 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [960, 140]
+      "position": [
+        820,
+        140
+      ]
     },
     {
-      "parameters": {},
-      "id": "1",
-      "name": "Manual or Scheduled Sourcing Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "### Stage 3: Vision OCR & Compliance Gate\nReads Chinese size-chart images (`cm` to `inches`) and checks US/EU trademark & regulatory risks. Routes risky or failed items separately.",
+        "height": 580,
+        "width": 560,
+        "color": 5
+      },
+      "id": "sticky-stage-3-ocr",
+      "name": "Sticky Note — Stage 3",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [210, 310]
+      "position": [
+        1420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 4: Create Safe Shopify Drafts\nBuilds a clean dual-unit HTML size table, creates unlisted Shopify draft products, records imported drafts in Google Sheets, and alerts Slack for blocked items.",
+        "height": 580,
+        "width": 840,
+        "color": 3
+      },
+      "id": "sticky-stage-4-ocr",
+      "name": "Sticky Note — Stage 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "node-ocr-1",
+      "name": "Daily 08:00 Sourcing Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        70,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sourcing_Queue",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-ocr-2",
+      "name": "Read Pending 1688 Keywords from Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        310,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst out = [];\n\nfor (let i = 0; i < rows.length; i++) {\n  const row = rows[i].json || {};\n  const status = String(row.status || '').trim().toLowerCase();\n  const keyword = String(row.keyword || '').trim();\n  if (status !== 'pending' || !keyword) {\n    continue;\n  }\n\n  const maxItems = Math.max(1, Math.min(50, Number(row.max_items) || 10));\n  const markupMultiplier = Number(row.markup_multiplier) > 1 ? Number(row.markup_multiplier) : 2.8;\n  const cnyRate = String(row.cny_to_usd_rate || '0.14').trim();\n\n  out.push({\n    json: {\n      keyword: keyword,\n      markup_multiplier: markupMultiplier,\n      cny_to_usd_rate: cnyRate,\n      scraper_payload: {\n        keywords: [keyword],\n        includeDetails: true,\n        maxItems: maxItems\n      }\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-ocr-3",
+      "name": "Filter Pending Rows & Build 1688 Scraper Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        290
+      ]
     },
     {
       "parameters": {
@@ -56,13 +147,33 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"keywords\": [\"重磅纯棉卫衣\"],\n  \"includeDetails\": true,\n  \"maxItems\": 10\n}"
+        "jsonBody": "={{ JSON.stringify($json.scraper_payload) }}",
+        "options": {
+          "timeout": 120000
+        }
       },
-      "id": "2",
-      "name": "1. Fetch Raw 1688 Wholesale Listings",
+      "id": "node-ocr-4",
+      "name": "Fetch Raw 1688 Wholesale Listings",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [470, 310]
+      "position": [
+        880,
+        290
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.seen1688Products) {\n  staticData.seen1688Products = {};\n}\n\nconst nowMs = Date.now();\nconst rows = $input.all();\nconst freshProducts = [];\n\nfor (let i = 0; i < rows.length; i++) {\n  const item = rows[i].json || {};\n  if (item.error) {\n    continue;\n  }\n  const rawId = String(item.product_id || item.offerId || item.id || item.url || '').trim();\n  const titleZh = String(item.raw_title_zh || item.title || item.subject || '').trim();\n  if (!rawId && !titleZh) {\n    continue;\n  }\n  const dedupeKey = rawId || titleZh.slice(0, 80);\n  if (staticData.seen1688Products[dedupeKey]) {\n    continue;\n  }\n  staticData.seen1688Products[dedupeKey] = nowMs;\n  freshProducts.push(item);\n}\n\nif (freshProducts.length === 0) {\n  return [];\n}\n\nreturn [\n  {\n    json: {\n      fresh_count: freshProducts.length,\n      ocr_payload: {\n        products: freshProducts,\n        targetMarketplace: 'shopify',\n        checkIpCompliance: true,\n        cnyToUsdRate: '0.14'\n      }\n    }\n  }\n];"
+      },
+      "id": "node-ocr-5",
+      "name": "Deduplicate 1688 Product IDs & Batch for Vision OCR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        290
+      ]
     },
     {
       "parameters": {
@@ -72,13 +183,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"products\": {{ JSON.stringify($items().map(i => i.json)) }},\n  \"targetMarketplace\": \"shopify\",\n  \"checkIpCompliance\": true,\n  \"cnyToUsdRate\": \"0.14\"\n}"
+        "jsonBody": "={{ JSON.stringify($json.ocr_payload) }}",
+        "options": {
+          "timeout": 180000
+        }
       },
-      "id": "3",
-      "name": "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan",
+      "id": "node-ocr-6",
+      "name": "Run StrataParse Size-Chart Vision OCR & Compliance Scan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [740, 310]
+      "position": [
+        1480,
+        290
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -90,8 +208,17 @@
           },
           "conditions": [
             {
-              "id": "cond-safe",
-              "leftValue": "={{ Boolean($json.ip_and_regulatory_compliance?.safe_to_list_us_eu) }}",
+              "id": "cond-ocr-status",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-ocr-safe",
+              "leftValue": "={{ Boolean($json.ip_and_regulatory_compliance && $json.ip_and_regulatory_compliance.safe_to_list_us_eu) }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -103,52 +230,246 @@
           "combinator": "and"
         }
       },
-      "id": "4",
-      "name": "3. Safe for US/EU Listing?",
+      "id": "node-ocr-7",
+      "name": "Passed US/EU Trademark & Regulatory Check?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1020, 310]
+      "position": [
+        1720,
+        290
+      ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "s1",
-              "name": "shopify_product_payload",
-              "value": "={{ $json.shopify_product_payload }}",
-              "type": "object"
-            },
-            {
-              "id": "s2",
-              "name": "size_chart_dual_unit",
-              "value": "={{ $json.size_chart_dual_unit }}",
-              "type": "array"
-            }
-          ]
+        "jsCode": "const rows = $input.all();\nconst out = [];\n\nfor (let i = 0; i < rows.length; i++) {\n  const item = rows[i].json || {};\n  const payload = item.shopify_product_payload || {};\n  const pricing = item.pricing_estimate_usd || {};\n  const sizeRows = Array.isArray(item.size_chart_dual_unit) ? item.size_chart_dual_unit : [];\n\n  let tableHtml = '';\n  if (sizeRows.length > 0) {\n    const colMap = {};\n    for (let r = 0; r < sizeRows.length; r++) {\n      const rowObj = sizeRows[r] || {};\n      const keys = Object.keys(rowObj);\n      for (let k = 0; k < keys.length; k++) {\n        colMap[keys[k]] = true;\n      }\n    }\n    const headers = Object.keys(colMap);\n    let headHtml = '<tr>';\n    for (let h = 0; h < headers.length; h++) {\n      headHtml += '<th style=\"border:1px solid #ddd;padding:6px;text-align:left;\">' + headers[h] + '</th>';\n    }\n    headHtml += '</tr>';\n\n    let bodyRowsHtml = '';\n    for (let r = 0; r < sizeRows.length; r++) {\n      const rowObj = sizeRows[r] || {};\n      bodyRowsHtml += '<tr>';\n      for (let h = 0; h < headers.length; h++) {\n        const val = rowObj[headers[h]];\n        bodyRowsHtml += '<td style=\"border:1px solid #ddd;padding:6px;\">' + (val === undefined || val === null ? '-' : String(val)) + '</td>';\n      }\n      bodyRowsHtml += '</tr>';\n    }\n    tableHtml = '<h3>Size Chart (Dual Unit)</h3><table style=\"border-collapse:collapse;width:100%;\">' + headHtml + bodyRowsHtml + '</table>';\n  }\n\n  const fobUsd = Number(pricing.estimated_fob_usd || pricing.unit_cost_usd || 0);\n  const retailUsd = fobUsd > 0 ? Math.round(fobUsd * 2.8 * 100) / 100 : 0;\n  const baseBodyHtml = String(payload.body_html || '');\n  const tagsValue = Array.isArray(payload.tags) ? payload.tags.join(', ') : String(payload.tags || '1688-import, draft-review');\n\n  out.push({\n    json: {\n      product_id: String(item.product_id || ''),\n      source_platform: String(item.source_platform || '1688'),\n      source_url: String(item.source_url || ''),\n      english_title: String(item.english_title || payload.title || 'Untitled Imported Product'),\n      shopify_title: String(payload.title || item.english_title || 'Untitled Imported Product'),\n      shopify_body_html: baseBodyHtml + tableHtml,\n      shopify_vendor: String(payload.vendor || 'StrataParse Import'),\n      shopify_product_type: String(payload.product_type || 'Apparel'),\n      shopify_tags: tagsValue,\n      estimated_retail_usd: retailUsd,\n      size_chart_rows_count: sizeRows.length\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-ocr-10",
+      "name": "Build Dual-Unit HTML Size Table & Retail Price",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2070,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "product",
+        "operation": "create",
+        "title": "={{ $json.shopify_title }}",
+        "additionalFields": {
+          "body_html": "={{ $json.shopify_body_html }}",
+          "vendor": "={{ $json.shopify_vendor }}",
+          "product_type": "={{ $json.shopify_product_type }}",
+          "tags": "={{ $json.shopify_tags }}",
+          "published": false
         }
       },
-      "id": "5",
-      "name": "4. Ready for Shopify Create Product Node",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [1280, 290]
+      "id": "node-ocr-11",
+      "name": "Create Unlisted Draft Product in Shopify",
+      "type": "n8n-nodes-base.shopify",
+      "typeVersion": 1,
+      "position": [
+        2330,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Imported_Shopify_Drafts",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "product_id"
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-ocr-12",
+      "name": "Record Imported Draft in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2590,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Blocked_Compliance_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-ocr-8",
+      "name": "Log Blocked IP or Regulatory Risks to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2070,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#merchandising-alerts"
+        },
+        "text": "={{ 'Blocked 1688 import: ' + ($json.english_title || $json.product_id || 'Unknown item') + ' | Status: ' + ($json.status || 'failed') + ' | Reason: ' + ($json.error || ($json.ip_and_regulatory_compliance && JSON.stringify($json.ip_and_regulatory_compliance)) || 'Compliance risk flagged') }}",
+        "otherOptions": {}
+      },
+      "id": "node-ocr-9",
+      "name": "Alert Merchandising Team on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2330,
+        490
+      ]
     }
   ],
   "connections": {
-    "Manual or Scheduled Sourcing Trigger": {
-      "main": [[{ "node": "1. Fetch Raw 1688 Wholesale Listings", "type": "main", "index": 0 }]]
-    },
-    "1. Fetch Raw 1688 Wholesale Listings": {
-      "main": [[{ "node": "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan", "type": "main", "index": 0 }]]
-    },
-    "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan": {
-      "main": [[{ "node": "3. Safe for US/EU Listing?", "type": "main", "index": 0 }]]
-    },
-    "3. Safe for US/EU Listing?": {
+    "Daily 08:00 Sourcing Schedule": {
       "main": [
-        [{ "node": "4. Ready for Shopify Create Product Node", "type": "main", "index": 0 }],
-        []
+        [
+          {
+            "node": "Read Pending 1688 Keywords from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Pending 1688 Keywords from Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Filter Pending Rows & Build 1688 Scraper Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Pending Rows & Build 1688 Scraper Payload": {
+      "main": [
+        [
+          {
+            "node": "Fetch Raw 1688 Wholesale Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Raw 1688 Wholesale Listings": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate 1688 Product IDs & Batch for Vision OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate 1688 Product IDs & Batch for Vision OCR": {
+      "main": [
+        [
+          {
+            "node": "Run StrataParse Size-Chart Vision OCR & Compliance Scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run StrataParse Size-Chart Vision OCR & Compliance Scan": {
+      "main": [
+        [
+          {
+            "node": "Passed US/EU Trademark & Regulatory Check?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed US/EU Trademark & Regulatory Check?": {
+      "main": [
+        [
+          {
+            "node": "Build Dual-Unit HTML Size Table & Retail Price",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Blocked IP or Regulatory Risks to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Dual-Unit HTML Size Table & Retail Price": {
+      "main": [
+        [
+          {
+            "node": "Create Unlisted Draft Product in Shopify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Unlisted Draft Product in Shopify": {
+      "main": [
+        [
+          {
+            "node": "Record Imported Draft in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Blocked IP or Regulatory Risks to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Merchandising Team on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

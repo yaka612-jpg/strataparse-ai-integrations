@@ -1,56 +1,146 @@
 {
-  "name": "Weekly AI Brand Ranking & 404 Broken Link Finder",
+  "name": "Track Weekly AI Search Brand Rankings, Log Share-of-Voice & Alert on 404 Citations",
   "nodes": [
     {
       "parameters": {
-        "content": "## Weekly AI Brand Ranking & 404 Broken Link Finder\n\n### How it works\nThis workflow checks how AI search engines (ChatGPT, Perplexity, Gemini, and Google AI Overviews) rank your brand every Monday morning. It calls the [StrataParse GEO Brand Visibility Actor](https://apify.com/strataparse/geo-citation-sov-mcp) to score your brand rank position, Share of Voice %, sentiment, and competitor mentions. At the same time, it checks every cited URL in the AI answer for HTTP 404 broken pages. Whenever a dead link is found, the workflow formats a ready-to-send alert with an actionable content tip so your team can publish a replacement page and win that citation.\n\n### Setup\n1. Create a free Apify API token at `https://console.apify.com/settings/integrations` (free tier includes monthly trial runs).\n2. Open **Run StrataParse GEO Auditor**, create a **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`.\n3. Update `targetBrand`, `competitors`, and `items` in the JSON body to match your brand and target buyer questions.\n4. Run a manual test to confirm structured results appear in the output.\n\n### Customization\n- Connect **Slack**, **Gmail**, or **Google Sheets** after **Format SEO / Slack Hijack Alert** to route weekly alerts to your marketing team.\n- Set `liveGroundedQuery` to `true` to run live Google AI Search queries automatically instead of passing saved AI answers.\n- Adjust the Monday schedule interval to run daily for high-priority launches.",
-        "height": 620,
+        "content": "## Track Weekly AI Search Brand Rankings, Share-of-Voice & 404 Citations\n\n### How it works\nEvery Monday morning, this workflow reads your active buyer prompts from Google Sheets, batches them by brand, and calls the [StrataParse GEO Brand Visibility Actor](https://apify.com/strataparse/geo-citation-sov-mcp) on Apify. It records brand rank position, Share of Voice %, sentiment, and competitor mentions in a weekly history tab while routing any failed or incomplete prompts to an error log. For every cited URL that returns HTTP 404, a 30-day deduplication filter prevents repeat alerts, scores hijack priority, upserts new dead-link targets to Google Sheets, and notifies your team in Slack. If no new 404 is found, it still flags any prompt where your brand dropped below Top 3.\n\n### Setup\n1. Create a Google Sheet with four tabs: `Tracked_Prompts`, `Weekly_SoV_History`, `Broken_404_Targets`, and `Audit_Errors`. Add columns `active`, `target_brand`, `competitors_csv`, `query`, `engine_source`, `ai_answer_text`, `cited_urls_csv`, and `live_grounded_query` in `Tracked_Prompts`.\n2. Connect your Google Sheets and Slack credentials and replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes.\n3. Create an Apify API token at `https://console.apify.com/settings/integrations` and attach a Header Auth credential (`Authorization: Bearer YOUR_APIFY_TOKEN`) to the HTTP Request node.\n\n### Customization\n- Update `#seo-geo-alerts` in both Slack nodes to match your team channel.\n- Set `live_grounded_query` to `true` per row to fetch live Google AI Search answers automatically.\n- Adjust the schedule trigger to run daily during major product launches.",
+        "height": 680,
         "width": 480,
         "color": 1
       },
-      "id": "sticky-overview-1",
+      "id": "sticky-overview-geo",
       "name": "Sticky Note — Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-360, 40]
+      "position": [
+        -540,
+        40
+      ]
     },
     {
       "parameters": {
-        "content": "### 1. Trigger & Run AI Brand Visibility Audit\nRuns every Monday at 09:00 and sends your target brand, competitor list, and buyer query to StrataParse on Apify to score rank position and test cited URLs for HTTP 404 errors.",
+        "content": "### Stage 1: Load & Batch Prompts\nTriggers every Monday at 09:00, reads `Tracked_Prompts` from Google Sheets, skips inactive or blank rows, and groups prompts per target brand for batch auditing.",
         "height": 340,
-        "width": 540,
+        "width": 760,
         "color": 4
       },
-      "id": "sticky-section-1a",
-      "name": "Sticky Note — Step 1",
+      "id": "sticky-stage-1-geo",
+      "name": "Sticky Note — Stage 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 140]
+      "position": [
+        20,
+        140
+      ]
     },
     {
       "parameters": {
-        "content": "### 2. Filter Broken 404 Citations & Format Alert\nContinues only when at least one cited link returns HTTP 404 (`broken_citation_hijack_count > 0`), then builds a clean alert payload ready for Slack, Email, or Google Sheets.",
-        "height": 340,
-        "width": 540,
-        "color": 5
+        "content": "### Stage 2: Audit & Error Routing\nCalls StrataParse GEO Auditor on Apify with `continueRegularOutput` so API issues never halt the pipeline. Failed or incomplete items are logged into `Audit_Errors`.",
+        "height": 560,
+        "width": 560,
+        "color": 6
       },
-      "id": "sticky-section-1b",
-      "name": "Sticky Note — Step 2",
+      "id": "sticky-stage-2-geo",
+      "name": "Sticky Note — Stage 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [720, 140]
+      "position": [
+        820,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: History & 30-Day Dedupe\nAppends every successful check to `Weekly_SoV_History`, then uses workflow static data (`seen404ByUrl`) to suppress duplicate 404 URLs for 30 days and score priority.",
+        "height": 360,
+        "width": 560,
+        "color": 5
+      },
+      "id": "sticky-stage-3-geo",
+      "name": "Sticky Note — Stage 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 4: Upsert Targets & Slack Alerts\nUpserts brand-new 404 hijack targets to `Broken_404_Targets` and sends Slack alerts. If no new 404 exists, checks for Top-3 brand rank drops and alerts the team.",
+        "height": 580,
+        "width": 840,
+        "color": 3
+      },
+      "id": "sticky-stage-4-geo",
+      "name": "Sticky Note — Stage 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        120
+      ]
     },
     {
       "parameters": {
         "rule": {
-          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
         }
       },
-      "id": "1",
-      "name": "Every Monday 09:00",
+      "id": "node-geo-1",
+      "name": "Weekly Monday 09:00 Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 310]
+      "position": [
+        70,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tracked_Prompts",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-geo-2",
+      "name": "Load Tracked Prompts from Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        310,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst runDate = new Date().toISOString().slice(0, 10);\nconst groups = {};\n\nfor (let i = 0; i < rows.length; i++) {\n  const row = rows[i].json || {};\n  const isActive = row.active !== false && String(row.active || 'true').toLowerCase() !== 'false';\n  const brand = String(row.target_brand || '').trim();\n  const query = String(row.query || '').trim();\n  if (!isActive || !brand || !query) {\n    continue;\n  }\n\n  const competitorsRaw = String(row.competitors_csv || '');\n  const competitors = competitorsRaw\n    .split(',')\n    .map(function (c) { return c.trim(); })\n    .filter(function (c) { return c.length > 0; });\n\n  const urlsRaw = String(row.cited_urls_csv || '');\n  const citedUrls = urlsRaw\n    .split(',')\n    .map(function (u) { return u.trim(); })\n    .filter(function (u) { return u.indexOf('http') === 0; });\n\n  const liveGrounded = row.live_grounded_query === true || String(row.live_grounded_query || '').toLowerCase() === 'true';\n  const key = brand.toLowerCase();\n  if (!groups[key]) {\n    groups[key] = {\n      run_date: runDate,\n      target_brand: brand,\n      competitors: {},\n      live_grounded_query: liveGrounded,\n      items: []\n    };\n  }\n  for (let c = 0; c < competitors.length; c++) {\n    groups[key].competitors[competitors[c]] = true;\n  }\n  if (liveGrounded) {\n    groups[key].live_grounded_query = true;\n  }\n  groups[key].items.push({\n    query: query,\n    engine_source: String(row.engine_source || 'ai_overview').trim(),\n    ai_answer_text: String(row.ai_answer_text || '').trim(),\n    cited_urls: citedUrls\n  });\n}\n\nconst out = [];\nconst keys = Object.keys(groups);\nfor (let k = 0; k < keys.length; k++) {\n  const g = groups[keys[k]];\n  out.push({\n    json: {\n      run_date: g.run_date,\n      target_brand: g.target_brand,\n      prompt_count: g.items.length,\n      apify_payload: {\n        targetBrand: g.target_brand,\n        competitors: Object.keys(g.competitors),\n        checkCitationHealth: true,\n        liveGroundedQuery: g.live_grounded_query,\n        items: g.items\n      }\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-geo-3",
+      "name": "Validate & Batch Active Prompts by Brand",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        290
+      ]
     },
     {
       "parameters": {
@@ -60,13 +150,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"targetBrand\": \"Notion\",\n  \"competitors\": [\"Coda\", \"Obsidian\", \"ClickUp\"],\n  \"checkCitationHealth\": true,\n  \"liveGroundedQuery\": false,\n  \"items\": [\n    {\n      \"query\": \"Best knowledge base software for remote product teams\",\n      \"engine_source\": \"ai_overview\",\n      \"ai_answer_text\": \"Notion ranks #1 for collaborative product wikis and roadmaps, followed by Coda for interactive tables and Obsidian for local markdown notes.\",\n      \"cited_urls\": [\"https://www.notion.so/product/wikis\"]\n    }\n  ]\n}"
+        "jsonBody": "={{ JSON.stringify($json.apify_payload) }}",
+        "options": {
+          "timeout": 120000
+        }
       },
-      "id": "2",
-      "name": "Run StrataParse GEO Auditor",
+      "id": "node-geo-4",
+      "name": "Run StrataParse GEO Brand & 404 Audit",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 310]
+      "position": [
+        880,
+        290
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -78,8 +175,108 @@
           },
           "conditions": [
             {
-              "id": "cond-404",
-              "leftValue": "={{ $json.broken_citation_hijack_count }}",
+              "id": "cond-geo-succeeded",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-geo-5",
+      "name": "Audit Succeeded Without Error?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Audit_Errors",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-geo-6",
+      "name": "Log Failed Prompts to Audit_Errors Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        510
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Weekly_SoV_History",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-geo-7",
+      "name": "Append Weekly Rank & SoV History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1480,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.seen404ByUrl) {\n  staticData.seen404ByUrl = {};\n}\n\nconst nowMs = Date.now();\nconst ttlMs = 30 * 24 * 60 * 60 * 1000;\nconst existingKeys = Object.keys(staticData.seen404ByUrl);\nfor (let k = 0; k < existingKeys.length; k++) {\n  const key = existingKeys[k];\n  if (nowMs - Number(staticData.seen404ByUrl[key] || 0) > ttlMs) {\n    delete staticData.seen404ByUrl[key];\n  }\n}\n\nconst inputItems = $input.all();\nlet sourceItems = inputItems;\ntry {\n  const preAppend = $('Audit Succeeded Without Error?').all();\n  if (preAppend && preAppend.length > 0) {\n    sourceItems = preAppend;\n  }\n} catch (err) {\n  sourceItems = inputItems;\n}\n\nconst runDate = new Date(nowMs).toISOString().slice(0, 10);\nconst out = [];\n\nfor (let i = 0; i < sourceItems.length; i++) {\n  const row = sourceItems[i].json || {};\n  let brokenTargets = row.broken_citation_hijack_targets || [];\n  if (typeof brokenTargets === 'string') {\n    try {\n      brokenTargets = JSON.parse(brokenTargets);\n    } catch (e) {\n      brokenTargets = [];\n    }\n  }\n  if (!Array.isArray(brokenTargets)) {\n    brokenTargets = [];\n  }\n\n  const newBroken = [];\n  for (let t = 0; t < brokenTargets.length; t++) {\n    const entry = brokenTargets[t];\n    const url = typeof entry === 'string' ? entry : String((entry && entry.url) || '');\n    if (!url) {\n      continue;\n    }\n    if (!staticData.seen404ByUrl[url]) {\n      staticData.seen404ByUrl[url] = nowMs;\n      newBroken.push(url);\n    }\n  }\n\n  const brandMentioned = row.brand_mentioned === true || String(row.brand_mentioned || '').toLowerCase() === 'true';\n  const rankNum = row.brand_rank_position === null || row.brand_rank_position === undefined || row.brand_rank_position === '' ? null : Number(row.brand_rank_position);\n  const sovPct = Number(row.share_of_voice_pct || 0);\n  const priorityTier = (!brandMentioned || rankNum === null || rankNum > 1) ? 'HIGH' : 'MEDIUM';\n  const rankDroppedBelowTop3 = !brandMentioned || rankNum === null || rankNum > 3;\n  const primaryBrokenUrl = newBroken.length > 0 ? newBroken[0] : '';\n  const brandName = String(row.target_brand || 'Unknown Brand');\n  const queryText = String(row.query || '');\n  const advice = String(row.geo_content_gap_advice || 'Publish a focused comparison or guide page to capture this AI citation.');\n\n  let slackAlertText = '';\n  if (newBroken.length > 0) {\n    slackAlertText = 'New 404 AI Citation Hijack Opportunity (' + priorityTier + ')\\n' +\n      'Brand: ' + brandName + ' | Rank: ' + (rankNum === null ? 'Not ranked' : '#' + rankNum) + ' | SoV: ' + sovPct + '%\\n' +\n      'Query: ' + queryText + '\\n' +\n      'Broken URLs (' + newBroken.length + '): ' + newBroken.join(', ') + '\\n' +\n      'Next step: ' + advice;\n  } else if (rankDroppedBelowTop3) {\n    slackAlertText = 'AI Brand Visibility Drop Warning\\n' +\n      'Brand: ' + brandName + ' dropped outside Top 3 (Rank: ' + (rankNum === null ? 'Not mentioned' : '#' + rankNum) + ', SoV: ' + sovPct + '%)\\n' +\n      'Query: ' + queryText + '\\n' +\n      'Action tip: ' + advice;\n  }\n\n  out.push({\n    json: {\n      run_date: runDate,\n      target_brand: brandName,\n      query: queryText,\n      engine_source: String(row.engine_source || ''),\n      brand_mentioned: brandMentioned,\n      brand_rank_position: rankNum,\n      share_of_voice_pct: sovPct,\n      brand_sentiment: String(row.brand_sentiment || 'neutral'),\n      priority_tier: priorityTier,\n      primary_broken_url: primaryBrokenUrl,\n      new_broken_count: newBroken.length,\n      new_broken_urls_csv: newBroken.join(', '),\n      rank_dropped_below_top3: rankDroppedBelowTop3,\n      geo_content_gap_advice: advice,\n      slack_alert_text: slackAlertText\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-geo-8",
+      "name": "Deduplicate 404 URLs & Score Hijack Priority",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-new-404",
+              "leftValue": "={{ $json.new_broken_count }}",
               "rightValue": 0,
               "operator": {
                 "type": "number",
@@ -90,60 +287,242 @@
           "combinator": "and"
         }
       },
-      "id": "3",
-      "name": "Found 404 Broken AI Citations?",
+      "id": "node-geo-9",
+      "name": "New 404 Hijack Opportunity Found?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [780, 310]
+      "position": [
+        2070,
+        280
+      ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "f1",
-              "name": "alert_headline",
-              "value": "={{ '🚨 Hijack Alert: ' + $json.broken_citation_hijack_count + ' broken AI citation(s) found for query: ' + $json.query }}",
-              "type": "string"
-            },
-            {
-              "id": "f2",
-              "name": "brand_rank",
-              "value": "={{ $json.brand_rank_position }}",
-              "type": "number"
-            },
-            {
-              "id": "f3",
-              "name": "share_of_voice_pct",
-              "value": "={{ $json.share_of_voice_pct }}",
-              "type": "number"
-            },
-            {
-              "id": "f4",
-              "name": "geo_action_plan",
-              "value": "={{ $json.geo_content_gap_advice }}",
-              "type": "string"
-            }
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Broken_404_Targets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "primary_broken_url"
           ]
+        },
+        "options": {}
+      },
+      "id": "node-geo-10",
+      "name": "Upsert 404 Targets to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2330,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#seo-geo-alerts"
+        },
+        "text": "={{ $json.slack_alert_text }}",
+        "otherOptions": {}
+      },
+      "id": "node-geo-11",
+      "name": "Send Slack 404 Citation Hijack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2590,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-rank-drop",
+              "leftValue": "={{ Boolean($json.rank_dropped_below_top3) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
         }
       },
-      "id": "4",
-      "name": "Format SEO / Slack Hijack Alert",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [1040, 290]
+      "id": "node-geo-12",
+      "name": "Brand Dropped Out of Top 3?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2330,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#seo-geo-alerts"
+        },
+        "text": "={{ $json.slack_alert_text }}",
+        "otherOptions": {}
+      },
+      "id": "node-geo-13",
+      "name": "Send Slack Brand Visibility Drop Warning",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2590,
+        490
+      ]
     }
   ],
   "connections": {
-    "Every Monday 09:00": {
-      "main": [[{ "node": "Run StrataParse GEO Auditor", "type": "main", "index": 0 }]]
-    },
-    "Run StrataParse GEO Auditor": {
-      "main": [[{ "node": "Found 404 Broken AI Citations?", "type": "main", "index": 0 }]]
-    },
-    "Found 404 Broken AI Citations?": {
+    "Weekly Monday 09:00 Schedule": {
       "main": [
-        [{ "node": "Format SEO / Slack Hijack Alert", "type": "main", "index": 0 }],
+        [
+          {
+            "node": "Load Tracked Prompts from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Tracked Prompts from Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Validate & Batch Active Prompts by Brand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Batch Active Prompts by Brand": {
+      "main": [
+        [
+          {
+            "node": "Run StrataParse GEO Brand & 404 Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run StrataParse GEO Brand & 404 Audit": {
+      "main": [
+        [
+          {
+            "node": "Audit Succeeded Without Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Succeeded Without Error?": {
+      "main": [
+        [
+          {
+            "node": "Append Weekly Rank & SoV History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Prompts to Audit_Errors Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Weekly Rank & SoV History": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate 404 URLs & Score Hijack Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate 404 URLs & Score Hijack Priority": {
+      "main": [
+        [
+          {
+            "node": "New 404 Hijack Opportunity Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New 404 Hijack Opportunity Found?": {
+      "main": [
+        [
+          {
+            "node": "Upsert 404 Targets to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Brand Dropped Out of Top 3?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert 404 Targets to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Slack 404 Citation Hijack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Dropped Out of Top 3?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Brand Visibility Drop Warning",
+            "type": "main",
+            "index": 0
+          }
+        ],
         []
       ]
     }
