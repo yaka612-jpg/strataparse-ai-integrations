@@ -6,8 +6,15 @@
 
 <p align="center">
   Simple, pay-as-you-go AI tools for marketers and e-commerce sellers.<br/>
-  <a href="https://apify.com/strataparse">Apify Store</a> · <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=strataparse">Official MCP Registry</a>
+  <a href="https://yaka612-jpg.github.io/strataparse-ai-integrations/">Website</a> · <a href="https://apify.com/strataparse">Apify Store</a> · <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=strataparse">Official MCP Registry</a>
 </p>
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/yaka612-jpg/strataparse-ai-integrations"><img src="https://glama.ai/mcp/servers/yaka612-jpg/strataparse-ai-integrations/badges/score.svg" alt="StrataParse MCP server on Glama" /></a>
+  <a href="https://glama.ai/mcp/connectors/run.cloud.geo-ocr-mcp-hub/strata-parse-ai-brand-tracker-and-1688-image-to-shopify-mcp"><img src="https://glama.ai/mcp/connectors/run.cloud.geo-ocr-mcp-hub/strata-parse-ai-brand-tracker-and-1688-image-to-shopify-mcp/badges/score.svg" alt="StrataParse MCP connector on Glama" /></a>
+</p>
+
+> Browse tool schemas, check quality scores on [Glama](https://glama.ai/mcp/servers/yaka612-jpg/strataparse-ai-integrations), or test live online with [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ---
 
