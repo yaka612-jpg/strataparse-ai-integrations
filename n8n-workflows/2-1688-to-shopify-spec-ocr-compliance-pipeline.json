@@ -3,16 +3,42 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 📦 1688 / Taobao Image Size-Chart OCR to Shopify\n**By [StrataParse Labs](https://apify.com/strataparse/cn-spec-ocr-shopify-mcp)**\n\n### What this does\n1. Pulls 1688 / Taobao products from a scraper (or your own JSON).\n2. Reads Chinese size charts inside product images (**cm to inches**, **斤 to kg/lbs**).\n3. Filters out items with **US/EU trademark or FDA/FCC risks**, and outputs clean English Shopify product data.\n\n### Quick Setup (1 min)\nAdd **Header Auth** (`Authorization`: `Bearer YOUR_APIFY_TOKEN`) to the HTTP Request nodes.",
-        "height": 300,
-        "width": 520,
-        "color": 5
+        "content": "## 1688 & Taobao Image Size-Chart OCR to Shopify\n\n### How it works\nThis workflow automates sourcing Chinese wholesale listings from 1688 or Taobao and turning them into ready-to-import English Shopify product data. First, it fetches raw 1688 listings and detail images. Next, it calls the [StrataParse 1688 Size-Chart OCR Actor](https://apify.com/strataparse/cn-spec-ocr-shopify-mcp) to read Chinese size charts locked inside product images, convert measurements from `cm` to `inches` and `jin` to `kg`/`lbs`, and scan for US/EU trademark or FDA/FCC compliance risks. Finally, it filters out risky items and outputs clean Shopify JSON payloads.\n\n### Setup\n1. Create a free Apify API token at `https://console.apify.com/settings/integrations`.\n2. Create one **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`, and select it in both HTTP Request nodes.\n3. Update `keywords` and `maxItems` in **1. Fetch Raw 1688 Wholesale Listings** to match the products you want to source.\n4. Click **Test workflow** to preview converted size tables and Shopify payloads.\n\n### Customization\n- Attach the built-in **Shopify (Create a Product)** node or **Google Sheets** node after **4. Ready for Shopify Create Product Node** to auto-create draft listings.\n- Change `targetMarketplace` to `amazon` or `etsy`, or update `cnyToUsdRate` to match your current exchange rate.\n- Swap the Manual Trigger for a **Schedule Trigger** to run daily supplier checks.",
+        "height": 640,
+        "width": 500,
+        "color": 1
       },
-      "id": "sticky-setup-2",
-      "name": "Pipeline Overview & Setup",
+      "id": "sticky-overview-2",
+      "name": "Sticky Note — Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, -120]
+      "position": [-380, 40]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Fetch 1688 Listings & Run Size-Chart Vision OCR\nTriggers sourcing, pulls 1688 product titles and detail images, then runs StrataParse Vision OCR to convert Chinese size charts (`cm` to `inches`) and check US/EU trademark risks.",
+        "height": 340,
+        "width": 780,
+        "color": 4
+      },
+      "id": "sticky-section-2a",
+      "name": "Sticky Note — Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 140]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Filter US/EU Safe Items & Format Shopify Payload\nDrops products flagged for trademark or FDA/FCC compliance risks (`safe_to_list_us_eu === true`) and maps the clean English Shopify payload + dual-unit size chart.",
+        "height": 340,
+        "width": 540,
+        "color": 5
+      },
+      "id": "sticky-section-2b",
+      "name": "Sticky Note — Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [960, 140]
     },
     {
       "parameters": {},
@@ -20,7 +46,7 @@
       "name": "Manual or Scheduled Sourcing Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 300]
+      "position": [210, 310]
     },
     {
       "parameters": {
@@ -36,7 +62,7 @@
       "name": "1. Fetch Raw 1688 Wholesale Listings",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [470, 310]
     },
     {
       "parameters": {
@@ -52,7 +78,7 @@
       "name": "2. StrataParse Vision OCR (cm->inch) & IP Risk Scan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [740, 300]
+      "position": [740, 310]
     },
     {
       "parameters": {
@@ -81,7 +107,7 @@
       "name": "3. Safe for US/EU Listing?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1020, 300]
+      "position": [1020, 310]
     },
     {
       "parameters": {
@@ -106,7 +132,7 @@
       "name": "4. Ready for Shopify Create Product Node",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1280, 220]
+      "position": [1280, 290]
     }
   ],
   "connections": {

@@ -4,11 +4,18 @@
   "title": "StrataParse 1688 & Taobao Spec-Image Vision OCR to Shopify",
   "description": "Vision OCR for 1688/Taobao Chinese size-chart images to cm/inch specs, IP checks & Shopify JSON.",
   "websiteUrl": "https://apify.com/strataparse/cn-spec-ocr-shopify-mcp",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/yaka612-jpg/strataparse-ai-integrations/main/assets/cn-shopify-ocr-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/yaka612-jpg/strataparse-ai-integrations",
     "source": "github"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "remotes": [
     {
       "type": "streamable-http",

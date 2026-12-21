@@ -3,16 +3,42 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 🔍 Weekly AI Brand Ranking & 404 Link Finder\n**By [StrataParse Labs](https://apify.com/strataparse/geo-citation-sov-mcp)**\n\n### What this does\n- Checks how **ChatGPT, Perplexity & Google AI** rank your brand vs. competitors every Monday.\n- Finds **broken 404 links** cited in AI answers so you can publish a fresh page and replace them.\n\n### Quick Setup (1 min)\n1. Get a free Apify token at `https://console.apify.com/settings/integrations`.\n2. Open **Run StrataParse GEO Auditor** -> **Header Auth** -> Name: `Authorization`, Value: `Bearer YOUR_APIFY_TOKEN`.\n3. Change `targetBrand`, `competitors`, and `query` to your own.",
-        "height": 300,
-        "width": 500,
-        "color": 4
+        "content": "## Weekly AI Brand Ranking & 404 Broken Link Finder\n\n### How it works\nThis workflow checks how AI search engines (ChatGPT, Perplexity, Gemini, and Google AI Overviews) rank your brand every Monday morning. It calls the [StrataParse GEO Brand Visibility Actor](https://apify.com/strataparse/geo-citation-sov-mcp) to score your brand rank position, Share of Voice %, sentiment, and competitor mentions. At the same time, it checks every cited URL in the AI answer for HTTP 404 broken pages. Whenever a dead link is found, the workflow formats a ready-to-send alert with an actionable content tip so your team can publish a replacement page and win that citation.\n\n### Setup\n1. Create a free Apify API token at `https://console.apify.com/settings/integrations` (free tier includes monthly trial runs).\n2. Open **Run StrataParse GEO Auditor**, create a **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`.\n3. Update `targetBrand`, `competitors`, and `items` in the JSON body to match your brand and target buyer questions.\n4. Run a manual test to confirm structured results appear in the output.\n\n### Customization\n- Connect **Slack**, **Gmail**, or **Google Sheets** after **Format SEO / Slack Hijack Alert** to route weekly alerts to your marketing team.\n- Set `liveGroundedQuery` to `true` to run live Google AI Search queries automatically instead of passing saved AI answers.\n- Adjust the Monday schedule interval to run daily for high-priority launches.",
+        "height": 620,
+        "width": 480,
+        "color": 1
       },
-      "id": "sticky-setup-1",
-      "name": "Setup & Overview Guide",
+      "id": "sticky-overview-1",
+      "name": "Sticky Note — Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, -100]
+      "position": [-360, 40]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Trigger & Run AI Brand Visibility Audit\nRuns every Monday at 09:00 and sends your target brand, competitor list, and buyer query to StrataParse on Apify to score rank position and test cited URLs for HTTP 404 errors.",
+        "height": 340,
+        "width": 540,
+        "color": 4
+      },
+      "id": "sticky-section-1a",
+      "name": "Sticky Note — Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 140]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Filter Broken 404 Citations & Format Alert\nContinues only when at least one cited link returns HTTP 404 (`broken_citation_hijack_count > 0`), then builds a clean alert payload ready for Slack, Email, or Google Sheets.",
+        "height": 340,
+        "width": 540,
+        "color": 5
+      },
+      "id": "sticky-section-1b",
+      "name": "Sticky Note — Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [720, 140]
     },
     {
       "parameters": {
@@ -24,7 +50,7 @@
       "name": "Every Monday 09:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [200, 300]
+      "position": [220, 310]
     },
     {
       "parameters": {
@@ -40,7 +66,7 @@
       "name": "Run StrataParse GEO Auditor",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [480, 310]
     },
     {
       "parameters": {
@@ -68,7 +94,7 @@
       "name": "Found 404 Broken AI Citations?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [740, 300]
+      "position": [780, 310]
     },
     {
       "parameters": {
@@ -105,7 +131,7 @@
       "name": "Format SEO / Slack Hijack Alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1020, 220]
+      "position": [1040, 290]
     }
   ],
   "connections": {
