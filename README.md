@@ -12,6 +12,8 @@
 <p align="center">
   <a href="https://glama.ai/mcp/servers/yaka612-jpg/strataparse-ai-integrations"><img src="https://glama.ai/mcp/servers/yaka612-jpg/strataparse-ai-integrations/badges/score.svg" alt="StrataParse MCP server on Glama" /></a>
   <a href="https://glama.ai/mcp/connectors/run.cloud.geo-ocr-mcp-hub/strata-parse-ai-brand-tracker-and-1688-image-to-shopify-mcp"><img src="https://glama.ai/mcp/connectors/run.cloud.geo-ocr-mcp-hub/strata-parse-ai-brand-tracker-and-1688-image-to-shopify-mcp/badges/score.svg" alt="StrataParse MCP connector on Glama" /></a>
+  <br/>
+  <a href="https://mcpservers.org/servers/yaka612-jpg/strataparse-ai-integrations"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" height="20" /></a>
 </p>
 
 > Browse tool schemas, check quality scores on [Glama](https://glama.ai/mcp/servers/yaka612-jpg/strataparse-ai-integrations), or test live online with [MCP Inspector](https://glama.ai/mcp/inspector).
